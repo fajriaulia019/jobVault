@@ -25,12 +25,22 @@ class JobListingController extends Controller
             $query->where('source_platform', $request->source_platform);
         }
 
-        $jobListings = $query->latest('date_discovered')->paginate(15);
+        $perPage = preg_match('/Mobile|Android|iPhone|iPad|iPod/i', (string) $request->userAgent()) ? 10 : 15;
 
-        $statuses = JobListing::select('status')
-            ->distinct()
-            ->orderBy('status')
-            ->pluck('status');
+        $jobListings = $query
+            ->select([
+                'id',
+                'company_name',
+                'job_position',
+                'location',
+                'source_platform',
+                'date_discovered',
+                'application_deadline',
+                'status',
+            ])
+            ->latest('date_discovered')
+            ->paginate($perPage)
+            ->withQueryString();
 
         $platforms = JobListing::select('source_platform')
             ->whereNotNull('source_platform')
@@ -38,7 +48,7 @@ class JobListingController extends Controller
             ->orderBy('source_platform')
             ->pluck('source_platform');
 
-        return view('job-listings.index', compact('jobListings', 'statuses', 'platforms'));
+        return view('job-listings.index', compact('jobListings', 'platforms'));
     }
 
     public function create()

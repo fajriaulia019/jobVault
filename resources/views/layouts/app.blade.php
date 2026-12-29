@@ -3,63 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'JobVault - Personal Job Archive')</title>
+    <title>@yield('title', 'JobVault - Arsip Lowongan Pribadi')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-gray-50 antialiased">
-    <nav class="bg-white border-b border-gray-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex">
-                    <div class="flex-shrink-0 flex items-center">
-                        <a href="{{ route('dashboard') }}" class="text-2xl font-bold text-indigo-600">
-                            JobVault
-                        </a>
-                    </div>
-                    <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
-                        <a href="{{ route('dashboard') }}" 
-                           class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium {{ request()->routeIs('dashboard') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' }}">
-                            Dashboard
-                        </a>
-                        <a href="{{ route('job-listings.index') }}" 
-                           class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium {{ request()->routeIs('job-listings.*') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' }}">
-                            Arsip Lowongan
-                        </a>
-                    </div>
-                </div>
-                <div class="hidden sm:ml-6 sm:flex sm:items-center">
-                    <a href="{{ route('job-listings.create') }}" 
-                       class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                        Tambah Lowongan
-                    </a>
-                </div>
+<body class="min-h-screen">
+    <header class="border-b border-rule bg-sheet">
+        <nav aria-label="Navigasi utama" class="mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 py-3 sm:gap-3">
+                <a href="{{ route('dashboard') }}" class="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+                    JobVault
+                </a>
+                <a href="{{ route('job-listings.create') }}" class="btn btn-primary px-3 sm:px-4">
+                    Tambah Lowongan
+                </a>
             </div>
-        </div>
-    </nav>
+            <div class="-mx-4 flex gap-1 overflow-x-auto border-t border-rule px-4 sm:-mx-6 sm:px-6">
+                <a href="{{ route('dashboard') }}"
+                   aria-current="{{ request()->routeIs('dashboard') ? 'page' : 'false' }}"
+                   class="inline-flex min-h-11 shrink-0 items-center border-b-2 px-3 text-sm font-medium transition-colors {{ request()->routeIs('dashboard') ? 'border-forest text-ink' : 'border-transparent text-muted hover:border-rule hover:text-ink' }}">
+                    Dashboard
+                </a>
+                <a href="{{ route('job-listings.index') }}"
+                   aria-current="{{ request()->routeIs('job-listings.*') ? 'page' : 'false' }}"
+                   class="inline-flex min-h-11 shrink-0 items-center border-b-2 px-3 text-sm font-medium transition-colors {{ request()->routeIs('job-listings.*') ? 'border-forest text-ink' : 'border-transparent text-muted hover:border-rule hover:text-ink' }}">
+                    Arsip Lowongan
+                </a>
+            </div>
+        </nav>
+    </header>
 
-    <main class="py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            @if(session('success'))
-                <div class="mb-4 bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg">
-                    {{ session('success') }}
-                </div>
-            @endif
+    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        @if(session('success'))
+            <div role="status" class="mb-5 border border-ok-ink/40 bg-ok-bg px-4 py-3 text-sm font-medium text-ok-ink sm:mb-6">
+                {{ session('success') }}
+            </div>
+        @endif
 
-            @if(session('error'))
-                <div class="mb-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
-                    {{ session('error') }}
-                </div>
-            @endif
+        @if(session('error'))
+            <div role="alert" class="mb-5 border border-alert-ink/40 bg-alert-bg px-4 py-3 text-sm font-medium text-alert-ink sm:mb-6">
+                {{ session('error') }}
+            </div>
+        @endif
 
-            @yield('content')
-        </div>
+        @yield('content')
     </main>
 
-    <footer class="bg-white border-t border-gray-200 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <p class="text-center text-sm text-gray-500">
-                JobVault &copy; {{ date('Y') }} - Personal Job Archive
-            </p>
+    <footer class="border-t border-rule bg-sheet">
+        <div class="mx-auto max-w-6xl px-4 py-5 text-xs text-muted sm:px-6 sm:text-sm">
+            JobVault &copy; {{ date('Y') }}, arsip lowongan pribadi
         </div>
     </footer>
 </body>

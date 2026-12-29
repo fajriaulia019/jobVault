@@ -4,6 +4,111 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-paper: #f5f2ea;
+    --color-sheet: #fffdf8;
+    --color-ink: #1c211e;
+    --color-muted: #555c56;
+    --color-rule: #d7d2c5;
+    --color-forest: #1e5644;
+    --color-forest-dark: #174236;
+    --color-alert-bg: #fbe9e7;
+    --color-alert-ink: #8f2525;
+    --color-warn-bg: #fdf0dc;
+    --color-warn-ink: #85450b;
+    --color-note-bg: #faf3d6;
+    --color-note-ink: #634d00;
+    --color-ok-bg: #e6f0eb;
+    --color-ok-ink: #1a4d3d;
+    --color-info-bg: #e8eef5;
+    --color-info-ink: #1f4266;
+
+    --color-white: #fffdf8;
+    --color-gray-200: #ebe6da;
+    --color-gray-300: #d7d2c5;
+    --color-gray-400: #555c56;
+    --color-gray-600: #555c56;
+    --color-gray-700: #1c211e;
+    --color-blue-300: #1e5644;
+    --color-blue-800: #174236;
+}
+
+@layer base {
+    body {
+        @apply bg-paper font-sans text-ink antialiased;
+    }
+
+    a[href],
+    button,
+    select,
+    summary,
+    label[for] {
+        cursor: pointer;
+    }
+
+    :disabled {
+        cursor: not-allowed;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-forest);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex min-h-11 items-center justify-center rounded-md border px-4 py-2 text-sm font-medium transition duration-150 active:translate-y-px;
+    }
+
+    .btn-primary {
+        @apply border-forest bg-forest text-white hover:border-forest-dark hover:bg-forest-dark active:bg-forest-dark;
+    }
+
+    .btn-quiet {
+        @apply border-rule bg-sheet text-ink hover:border-muted/50 hover:bg-paper active:bg-gray-200;
+    }
+
+    .btn-danger {
+        @apply border-alert-ink/40 bg-sheet text-alert-ink hover:bg-alert-bg active:bg-alert-bg;
+    }
+
+    .field-input {
+        @apply block min-h-11 w-full rounded-md border border-rule bg-sheet px-3 py-2 text-sm text-ink transition-colors placeholder:text-muted focus:border-forest focus:ring-2 focus:ring-forest/25;
+    }
+
+    .sheet {
+        @apply rounded-xl border border-rule bg-sheet;
+    }
+
+    .tag {
+        @apply inline-flex items-center rounded border px-2 py-0.5 text-xs font-medium;
+    }
+
+    .card-lift {
+        @apply transition duration-200 ease-out hover:scale-[1.02] hover:shadow-md;
+    }
+
+}
+
+.pagination .shadow-sm {
+    box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+    }
+
+    .card-lift:hover {
+        transform: none;
+    }
+
+    .btn:active {
+        transform: none;
+    }
 }
