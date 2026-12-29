@@ -7,27 +7,56 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen">
-    <header class="border-b border-rule bg-sheet">
-        <nav aria-label="Navigasi utama" class="mx-auto max-w-6xl px-4 sm:px-6">
-            <div class="flex flex-wrap items-center justify-between gap-2 py-3 sm:gap-3">
-                <a href="{{ route('dashboard') }}" class="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-                    JobVault
-                </a>
-                <a href="{{ route('job-listings.create') }}" class="btn btn-primary px-3 sm:px-4">
-                    Tambah Lowongan
-                </a>
+    <header id="site-header" class="site-header">
+        <nav aria-label="Navigasi utama" class="site-nav">
+            <div class="site-nav-row">
+                <a href="{{ route('dashboard') }}" class="site-brand">JobVault</a>
+
+                <div class="hidden items-center gap-1 md:flex">
+                    <a href="{{ route('dashboard') }}"
+                       aria-current="{{ request()->routeIs('dashboard') ? 'page' : 'false' }}"
+                       class="site-nav-link {{ request()->routeIs('dashboard') ? 'site-nav-link-active' : '' }}">
+                        Dashboard
+                    </a>
+                    <a href="{{ route('job-listings.index') }}"
+                       aria-current="{{ request()->routeIs('job-listings.index', 'job-listings.show', 'job-listings.edit') ? 'page' : 'false' }}"
+                       class="site-nav-link {{ request()->routeIs('job-listings.index', 'job-listings.show', 'job-listings.edit') ? 'site-nav-link-active' : '' }}">
+                        Arsip Lowongan
+                    </a>
+                    <a href="{{ route('job-listings.create') }}" class="btn btn-primary ml-2 px-4">
+                        Tambah Lowongan
+                    </a>
+                </div>
+
+                <button type="button" id="nav-toggle" class="nav-toggle" aria-controls="site-menu" aria-expanded="false" aria-label="Buka menu">
+                    <span class="nav-toggle-line"></span>
+                    <span class="nav-toggle-line"></span>
+                    <span class="nav-toggle-line"></span>
+                </button>
             </div>
-            <div class="-mx-4 flex gap-1 overflow-x-auto border-t border-rule px-4 sm:-mx-6 sm:px-6">
-                <a href="{{ route('dashboard') }}"
-                   aria-current="{{ request()->routeIs('dashboard') ? 'page' : 'false' }}"
-                   class="inline-flex min-h-11 shrink-0 items-center border-b-2 px-3 text-sm font-medium transition-colors {{ request()->routeIs('dashboard') ? 'border-forest text-ink' : 'border-transparent text-muted hover:border-rule hover:text-ink' }}">
-                    Dashboard
-                </a>
-                <a href="{{ route('job-listings.index') }}"
-                   aria-current="{{ request()->routeIs('job-listings.*') ? 'page' : 'false' }}"
-                   class="inline-flex min-h-11 shrink-0 items-center border-b-2 px-3 text-sm font-medium transition-colors {{ request()->routeIs('job-listings.*') ? 'border-forest text-ink' : 'border-transparent text-muted hover:border-rule hover:text-ink' }}">
-                    Arsip Lowongan
-                </a>
+
+            <div id="site-menu" class="hidden border-t border-rule px-4 py-3 sm:px-6 md:hidden">
+                <ul class="flex flex-col gap-1">
+                    <li>
+                        <a href="{{ route('dashboard') }}"
+                           aria-current="{{ request()->routeIs('dashboard') ? 'page' : 'false' }}"
+                           class="site-nav-link w-full {{ request()->routeIs('dashboard') ? 'site-nav-link-active' : '' }}">
+                            Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('job-listings.index') }}"
+                           aria-current="{{ request()->routeIs('job-listings.index', 'job-listings.show', 'job-listings.edit') ? 'page' : 'false' }}"
+                           class="site-nav-link w-full {{ request()->routeIs('job-listings.index', 'job-listings.show', 'job-listings.edit') ? 'site-nav-link-active' : '' }}">
+                            Arsip Lowongan
+                        </a>
+                    </li>
+                    <li class="mt-1">
+                        <a href="{{ route('job-listings.create') }}" class="btn btn-primary w-full">
+                            Tambah Lowongan
+                        </a>
+                    </li>
+                </ul>
             </div>
         </nav>
     </header>
