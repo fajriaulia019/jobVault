@@ -54,26 +54,32 @@ Temukan kembali arsip lowongan dengan mudah:
 - Cari berdasarkan nama perusahaan atau posisi
 - Filter berdasarkan status lamaran
 - Filter berdasarkan platform sumber
-- Hasil pencarian real-time
+- Filter tetap terbawa saat berpindah halaman arsip
 
 ### 4. **Dashboard**
 Halaman utama yang menampilkan:
-- Total lowongan yang diarsipkan
-- Jumlah lowongan yang sudah dilamar
-- Jumlah lowongan dalam proses
-- Ringkasan status semua lamaran
-- Deadline yang mendekat dengan peringatan visual
+- Kartu rekap berwarna: total lowongan diarsipkan, sudah dilamar, dan masih dalam proses (dengan efek zoom saat pointer diarahkan)
+- Tabel ringkasan status lamaran yang semantik (status dan jumlah per baris)
+- Deadline yang mendekati beserta label urgensi
 - Daftar lowongan terbaru
 
 ### 5. **Deadline Alert System**
-Sistem peringatan otomatis untuk deadline lamaran:
-- **Normal** (>7 hari)
-- **Pengingat** (4-7 hari) — Warna kuning
-- **Peringatan** (1-3 hari) — Warna orange
-- **Peringatan Tinggi** (<24 jam) — Warna merah
-- **Kedaluwarsa** (terlewat) — Ditandai sebagai expired
+Sistem peringatan otomatis untuk deadline lamaran, memakai label teks dan warna semantik:
+- **Normal** (>7 hari) — hijau
+- **Pengingat** (4-7 hari) — kuning
+- **Peringatan** (1-3 hari) — oranye
+- **Peringatan Tinggi** (<24 jam) — merah
+- **Kedaluwarsa** (terlewat) — merah, ditandai sebagai expired
 
-### 6. **Persistent Storage**
+### 6. **Tampilan Mobile First & Responsif**
+- Navbar sticky di atas: di mobile logo di kiri dan tombol hamburger di kanan yang bertransisi menjadi ikon X saat menu dibuka; di desktop logo di kiri dan menu di kanan dengan efek kaca yang mengecil dan bersudut membulat saat halaman di-scroll
+- Halaman arsip lowongan berupa tabel responsif: kolom sekunder disembunyikan di mobile, 10 arsip per halaman di mobile dan 15 per halaman di desktop
+- Navigasi halaman arsip menampilkan nomor halaman aktif (1, 2, 3, ...) beserta ringkasan "Halaman X dari Y"
+- Kartu dan panel bersudut membulat dengan jarak dan warna sesuai status lamaran
+- Tag status dan deadline berwarna semantik (netral, biru, hijau, kuning, oranye, merah)
+- Transisi hover/aktif halus dan otomatis berkurang saat `prefers-reduced-motion` aktif
+
+### 7. **Persistent Storage**
 - Informasi lowongan tetap tersedia meskipun URL sumber sudah tidak aktif
 - Data tersimpan di database, bukan hanya mengandalkan link eksternal
 - Snapshot informasi disimpan saat pertama kali diarsipkan
@@ -83,7 +89,8 @@ Sistem peringatan otomatis untuk deadline lamaran:
 ## 🛠️ Tech Stack
 
 - **Framework:** Laravel 13
-- **Frontend:** Blade + Tailwind CSS 4
+- **Frontend:** Blade + Tailwind CSS 4 + JavaScript vanilla
+- **Font:** Geist Sans (dimuat lewat plugin font `laravel-vite-plugin` / Bunny Fonts)
 - **Database:** MySQL
 - **Build Tool:** Vite
 - **PHP Version:** 8.5+
@@ -175,24 +182,31 @@ Aplikasi akan berjalan di `http://127.0.0.1:8000`
 ### Memperbarui Status Lamaran
 
 1. Buka detail lowongan yang ingin diperbarui
-2. Klik tombol **"Edit"**
+2. Klik tombol **"Ubah Arsip"** (atau tautan **"Perbarui status"**)
 3. Ubah status lamaran sesuai perkembangan terkini
-4. Jika mengubah status menjadi "Applied", tanggal lamaran akan otomatis tercatat
+4. Jika status menunjukkan lamaran sudah dikirim, kolom tanggal dilamar akan muncul dan otomatis terisi tanggal hari ini bila dikosongkan
 5. Klik **"Perbarui Lowongan"**
 
 ### Mencari Riwayat Lamaran
 
 1. Buka halaman **"Arsip Lowongan"**
-2. Gunakan search box untuk mencari nama perusahaan atau posisi
+2. Isi kolom pencarian nama perusahaan atau posisi, lalu tekan **"Cari Arsip"**
 3. Gunakan filter untuk menyaring berdasarkan status atau platform sumber
-4. Klik pada lowongan untuk melihat detail lengkap
+4. Di desktop arsip tampil sebagai tabel 15 baris per halaman; di mobile arsip tetap berupa tabel ringkas dengan 10 baris per halaman
+5. Gunakan tombol nomor halaman **1, 2, 3, ...** untuk berpindah halaman; filter yang aktif tetap terbawa
+6. Klik judul lowongan untuk melihat detail lengkap
 
 ### Memantau Deadline
 
 1. Dashboard menampilkan semua deadline yang mendekat
-2. Lowongan dengan deadline <7 hari akan ditampilkan dengan warna peringatan
-3. Peringatan hanya muncul untuk lowongan yang belum dilamar
+2. Lowongan dengan deadline <7 hari akan ditampilkan dengan label dan warna peringatan
+3. Peringatan di dashboard hanya muncul untuk lowongan yang belum dilamar
 4. Setelah status berubah menjadi "Applied", peringatan deadline akan hilang
+
+### Navigasi
+
+- **Mobile:** logo di kiri, tombol hamburger di kanan. Ketuk hamburger untuk membuka menu (ikon berubah menjadi X), ketuk lagi atau pilih menu untuk menutupnya. Tekan `Esc` untuk menutup menu.
+- **Desktop:** logo di kiri dan menu di kanan. Saat halaman di-scroll ke bawah, navbar tetap menempel di atas dan berubah menjadi bilah kaca yang lebih kecil dengan sudut membulat.
 
 ---
 
@@ -220,17 +234,25 @@ job_vault/
 ├── resources/
 │   ├── css/
 │   │   └── app.css
+│   ├── js/
+│   │   └── app.js
 │   └── views/
 │       ├── layouts/
 │       │   └── app.blade.php
+│       ├── partials/
+│       │   ├── deadline-tag.blade.php
+│       │   ├── job-form.blade.php
+│       │   ├── pagination.blade.php
+│       │   └── status-tag.blade.php
 │       ├── job-listings/
 │       │   ├── index.blade.php
 │       │   ├── create.blade.php
 │       │   ├── show.blade.php
 │       │   └── edit.blade.php
 │       └── dashboard.blade.php
-└── routes/
-    └── web.php
+├── routes/
+│   └── web.php
+└── vite.config.js
 ```
 
 ---
@@ -261,5 +283,5 @@ Aplikasi ini dibuat untuk kebutuhan personal. Silakan gunakan dan modifikasi ses
 
 ---
 
-**Version:** 1.0.0  
-**Last Updated:** 17 Desember 2026
+**Version:** 1.1.0  
+**Last Updated:** 29 Desember 2026
