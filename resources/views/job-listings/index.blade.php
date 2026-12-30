@@ -36,7 +36,7 @@
                 </div>
             </div>
             <div class="flex flex-col gap-2 sm:flex-row sm:justify-end sm:gap-3">
-                <a href="{{ route('job-listings.index') }}" class="btn btn-quiet w-full sm:w-auto">Hapus filter</a>
+                <a href="{{ route('job-listings.index') }}" class="btn btn-secondary w-full sm:w-auto">Hapus filter</a>
                 <button type="submit" class="btn btn-primary w-full sm:w-auto" data-loading-label="Mencari...">Cari Arsip</button>
             </div>
         </form>
@@ -129,7 +129,7 @@
         <div class="sheet px-4 py-6 sm:px-5 sm:py-8">
             <h2 class="text-lg font-semibold tracking-tight text-ink">Belum ada arsip yang cocok</h2>
             <p class="mt-2 max-w-2xl text-sm text-muted">Coba kata kunci atau filter lain. Tidak menemukan catatan di sini bukan bukti bahwa kamu tidak pernah melamar, atau bahwa pesan dari perusahaan itu palsu.</p>
-            <a href="{{ route('job-listings.index') }}" class="btn btn-quiet mt-5 w-full sm:w-auto">Hapus filter</a>
+            <a href="{{ route('job-listings.index') }}" class="btn btn-secondary mt-5 w-full sm:w-auto">Hapus filter</a>
         </div>
     @else
         <div class="sheet px-4 py-6 sm:px-5 sm:py-8">

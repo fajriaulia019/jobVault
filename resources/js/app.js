@@ -46,3 +46,160 @@ if (header) {
     syncHeader();
     window.addEventListener('scroll', syncHeader, { passive: true });
 }
+
+const jobForm = document.querySelector('[data-job-form]');
+
+if (jobForm) {
+    const requiredFields = Array.from(jobForm.querySelectorAll('[data-required-field]'));
+    const requiredItems = new Map(
+        Array.from(document.querySelectorAll('[data-required-item]')).map((item) => [item.dataset.requiredItem, item]),
+    );
+    const completenessCount = document.querySelector('[data-completeness-count]');
+    const completenessBar = document.querySelector('[data-completeness-bar]');
+    const completenessFill = document.querySelector('[data-completeness-fill]');
+
+    const statusSelect = jobForm.querySelector('[data-status-select]');
+    const statusHint = jobForm.querySelector('[data-status-hint]');
+    const dateAppliedWrapper = jobForm.querySelector('#date-applied-wrapper');
+    const dateAppliedInput = jobForm.querySelector('#date_applied');
+    const deadlineInput = jobForm.querySelector('[data-deadline-input]');
+    const deadlinePreview = jobForm.querySelector('[data-deadline-preview]');
+    const appliedStatuses = ['applied', 'assessment', 'interview', 'offered', 'rejected'];
+    const deadlineHelp = 'Kosongkan bila tidak ada batas waktu. Peringatan hanya muncul untuk lowongan yang belum dilamar.';
+    const deadlineLabels = {
+        expired: ['Kedaluwarsa', 'border-alert-ink/40 bg-alert-bg text-alert-ink'],
+        critical: ['Kurang dari 24 jam', 'border-alert-ink/40 bg-alert-bg text-alert-ink'],
+        high: ['1-3 hari lagi', 'border-warn-ink/40 bg-warn-bg text-warn-ink'],
+        medium: ['4-7 hari lagi', 'border-note-ink/40 bg-note-bg text-note-ink'],
+        normal: ['Lebih dari 7 hari', 'border-ok-ink/40 bg-ok-bg text-ok-ink'],
+    };
+
+    const isFilled = (field) => field.value.trim() !== '';
+
+    const updateCompleteness = () => {
+        const filledCount = requiredFields.filter(isFilled).length;
+
+        if (completenessCount) {
+            completenessCount.textContent = `${filledCount} dari ${requiredFields.length} terisi`;
+        }
+
+        if (completenessBar) {
+            completenessBar.setAttribute('aria-valuenow', String(filledCount));
+            completenessBar.setAttribute('aria-valuemax', String(requiredFields.length));
+        }
+
+        if (completenessFill) {
+            completenessFill.style.width = requiredFields.length > 0 ? `${(filledCount / requiredFields.length) * 100}%` : '0%';
+        }
+
+        requiredItems.forEach((item, fieldId) => {
+            const field = document.getElementById(fieldId);
+            const state = item.querySelector('[data-required-state]');
+            const filled = field ? isFilled(field) : false;
+
+            if (state) {
+                state.textContent = filled ? 'Terisi' : 'Belum';
+                state.classList.toggle('text-ok-ink', filled);
+                state.classList.toggle('text-muted', !filled);
+            }
+        });
+    };
+
+    const updateDeadlinePreview = () => {
+        if (!deadlinePreview) {
+            return;
+        }
+
+        deadlinePreview.textContent = deadlineHelp;
+
+        if (!deadlineInput || !deadlineInput.value) {
+            return;
+        }
+
+        if (statusSelect && statusSelect.value === 'applied') {
+            deadlinePreview.textContent = 'Status sudah dilamar, deadline tidak lagi ditampilkan sebagai peringatan.';
+            return;
+        }
+
+        const deadline = new Date(`${deadlineInput.value}T00:00:00`);
+
+        if (Number.isNaN(deadline.getTime())) {
+            return;
+        }
+
+        const days = (deadline - new Date()) / 86400000;
+        let urgency = 'normal';
+
+        if (days < 0) {
+            urgency = 'expired';
+        } else if (days < 1) {
+            urgency = 'critical';
+        } else if (days <= 3) {
+            urgency = 'high';
+        } else if (days <= 7) {
+            urgency = 'medium';
+        }
+
+        const [label, classes] = deadlineLabels[urgency];
+        const tag = document.createElement('span');
+
+        deadlinePreview.textContent = '';
+        tag.className = `tag ${classes}`;
+        tag.textContent = label;
+        deadlinePreview.append(tag, document.createTextNode(' Muncul sebagai peringatan deadline di dashboard.'));
+    };
+
+    const syncStatus = () => {
+        if (!statusSelect) {
+            return;
+        }
+
+        const selected = statusSelect.selectedOptions[0];
+
+        if (statusHint && selected) {
+            statusHint.textContent = selected.dataset.description ?? '';
+        }
+
+        const showsAppliedDate = appliedStatuses.includes(statusSelect.value);
+
+        if (dateAppliedWrapper) {
+            dateAppliedWrapper.classList.toggle('hidden', !showsAppliedDate);
+        }
+
+        if (dateAppliedInput) {
+            dateAppliedInput.disabled = !showsAppliedDate;
+        }
+
+        updateDeadlinePreview();
+    };
+
+    jobForm.querySelectorAll('[data-char-count-for]').forEach((counter) => {
+        const field = document.getElementById(counter.dataset.charCountFor);
+
+        if (!field) {
+            return;
+        }
+
+        const formatter = new Intl.NumberFormat('id-ID');
+        const updateCount = () => {
+            counter.textContent = `${formatter.format(Array.from(field.value).length)} karakter`;
+        };
+
+        field.addEventListener('input', updateCount);
+    });
+
+    if (statusSelect) {
+        statusSelect.addEventListener('change', syncStatus);
+    }
+
+    if (deadlineInput) {
+        deadlineInput.addEventListener('input', updateDeadlinePreview);
+        deadlineInput.addEventListener('change', updateDeadlinePreview);
+    }
+
+    jobForm.addEventListener('input', updateCompleteness);
+    jobForm.addEventListener('change', updateCompleteness);
+
+    syncStatus();
+    updateCompleteness();
+}

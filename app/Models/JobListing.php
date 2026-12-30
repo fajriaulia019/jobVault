@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Database\Factories\JobListingFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class JobListing extends Model
 {
-    /** @use HasFactory<\Database\Factories\JobListingFactory> */
+    /** @use HasFactory<JobListingFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -34,9 +36,46 @@ class JobListing extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saving(function (JobListing $jobListing): void {
+            if (! $jobListing->slug || $jobListing->isDirty(['company_name', 'job_position'])) {
+                $jobListing->slug = static::generateUniqueSlug(
+                    $jobListing->company_name,
+                    $jobListing->job_position,
+                    $jobListing->exists ? $jobListing->id : null,
+                );
+            }
+        });
+    }
+
+    public static function generateUniqueSlug(string $companyName, string $jobPosition, ?int $ignoreId = null): string
+    {
+        $base = trim(Str::slug($companyName.' '.$jobPosition), '-');
+        $base = $base !== '' ? rtrim(Str::limit($base, 220, ''), '-') : 'lowongan';
+
+        $slug = $base;
+        $suffix = 2;
+
+        while (static::query()
+            ->where('slug', $slug)
+            ->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))
+            ->exists()) {
+            $slug = $base.'-'.$suffix;
+            $suffix++;
+        }
+
+        return $slug;
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
     public function getDeadlineUrgencyAttribute(): ?string
     {
-        if (!$this->application_deadline || $this->status === 'applied') {
+        if (! $this->application_deadline || $this->status === 'applied') {
             return null;
         }
 
@@ -67,11 +106,13 @@ class JobListing extends Model
         return $query->whereNotIn('status', ['applied', 'assessment', 'interview', 'offered', 'rejected', 'withdrawn']);
     }
 
-    public function scopeSearch($query, $search)
+    public function scopeSearch($query, string $search)
     {
-        return $query->where(function ($q) use ($search) {
-            $q->where('company_name', 'like', "%{$search}%")
-                ->orWhere('job_position', 'like', "%{$search}%");
+        $escaped = addcslashes($search, '\\%_');
+
+        return $query->where(function ($q) use ($escaped) {
+            $q->where('company_name', 'like', "%{$escaped}%")
+                ->orWhere('job_position', 'like', "%{$escaped}%");
         });
     }
 }

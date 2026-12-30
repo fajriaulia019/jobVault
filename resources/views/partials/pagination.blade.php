@@ -10,7 +10,7 @@
                         <span class="hidden sm:inline">Sebelumnya</span>
                     </span>
                 @else
-                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="btn btn-quiet min-w-11 px-3" aria-label="Halaman sebelumnya">
+                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="btn btn-secondary min-w-11 px-3" aria-label="Halaman sebelumnya">
                         <span class="sm:hidden" aria-hidden="true">&lsaquo;</span>
                         <span class="hidden sm:inline">Sebelumnya</span>
                     </a>
@@ -39,7 +39,7 @@
 
             <li>
                 @if ($paginator->hasMorePages())
-                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="btn btn-quiet min-w-11 px-3" aria-label="Halaman berikutnya">
+                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="btn btn-secondary min-w-11 px-3" aria-label="Halaman berikutnya">
                         <span class="sm:hidden" aria-hidden="true">&rsaquo;</span>
                         <span class="hidden sm:inline">Berikutnya</span>
                     </a>

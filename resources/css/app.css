@@ -60,19 +60,23 @@
 
 @layer components {
     .btn {
-        @apply inline-flex min-h-11 items-center justify-center rounded-md border px-4 py-2 text-sm font-medium transition duration-150 active:translate-y-px;
+        @apply inline-flex min-h-11 items-center justify-center rounded-md border px-4 py-2 text-sm font-medium transition duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-60;
     }
 
     .btn-primary {
-        @apply border-forest bg-forest text-white hover:border-forest-dark hover:bg-forest-dark active:bg-forest-dark;
+        @apply border-forest bg-forest text-white hover:border-forest-dark hover:bg-forest-dark active:border-forest-dark active:bg-forest-dark;
     }
 
-    .btn-quiet {
+    .btn-secondary {
         @apply border-rule bg-sheet text-ink hover:border-muted/50 hover:bg-paper active:bg-gray-200;
     }
 
+    .btn-info {
+        @apply border-info-ink/40 bg-info-bg text-info-ink hover:border-info-ink hover:bg-info-ink hover:text-white active:border-info-ink active:bg-info-ink active:text-white;
+    }
+
     .btn-danger {
-        @apply border-alert-ink/40 bg-sheet text-alert-ink hover:bg-alert-bg active:bg-alert-bg;
+        @apply border-alert-ink/40 bg-alert-bg text-alert-ink hover:border-alert-ink hover:bg-alert-ink hover:text-white active:border-alert-ink active:bg-alert-ink active:text-white;
     }
 
     .field-input {
@@ -81,6 +85,15 @@
 
     .sheet {
         @apply rounded-xl border border-rule bg-sheet;
+    }
+
+    .archive-card {
+        @apply rounded-xl border border-rule bg-sheet transition duration-200 ease-out;
+    }
+
+    .archive-card:hover,
+    .archive-card:focus-within {
+        @apply -translate-y-1 border-forest/45 shadow-md;
     }
 
     .tag {
@@ -161,8 +174,12 @@
         transition-duration: 0.01ms !important;
     }
 
-    .card-lift:hover {
+    .card-lift:hover,
+    .archive-card:hover,
+    .archive-card:focus-within {
         transform: none;
+        translate: none;
+        scale: none;
     }
 
     .btn:active {

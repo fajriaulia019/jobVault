@@ -5,24 +5,27 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreJobListingRequest;
 use App\Http\Requests\UpdateJobListingRequest;
 use App\Models\JobListing;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\View\View;
 
 class JobListingController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $query = JobListing::query();
 
         if ($request->filled('search')) {
-            $query->search($request->search);
+            $query->search($request->string('search')->toString());
         }
 
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $query->where('status', $request->string('status')->toString());
         }
 
         if ($request->filled('source_platform')) {
-            $query->where('source_platform', $request->source_platform);
+            $query->where('source_platform', $request->string('source_platform')->toString());
         }
 
         $perPage = preg_match('/Mobile|Android|iPhone|iPad|iPod/i', (string) $request->userAgent()) ? 10 : 15;
@@ -30,6 +33,7 @@ class JobListingController extends Controller
         $jobListings = $query
             ->select([
                 'id',
+                'slug',
                 'company_name',
                 'job_position',
                 'location',
@@ -42,30 +46,29 @@ class JobListingController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        $platforms = JobListing::select('source_platform')
-            ->whereNotNull('source_platform')
-            ->distinct()
-            ->orderBy('source_platform')
-            ->pluck('source_platform');
+        $platforms = $this->sourcePlatforms();
 
         return view('job-listings.index', compact('jobListings', 'platforms'));
     }
 
-    public function create()
+    public function create(): View
     {
-        return view('job-listings.create');
+        return view('job-listings.create', [
+            'platforms' => $this->sourcePlatforms(),
+        ]);
     }
 
-    public function store(StoreJobListingRequest $request)
+    public function store(StoreJobListingRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        
-        if (!isset($data['status'])) {
-            $data['status'] = 'saved';
-        }
+        $data['status'] ??= 'saved';
 
-        if (isset($data['status']) && $data['status'] === 'applied' && !isset($data['date_applied'])) {
-            $data['date_applied'] = now();
+        $appliedStatuses = ['applied', 'assessment', 'interview', 'offered', 'rejected'];
+
+        if (in_array($data['status'], $appliedStatuses, true)) {
+            $data['date_applied'] ??= now()->toDateString();
+        } else {
+            $data['date_applied'] = null;
         }
 
         JobListing::create($data);
@@ -74,24 +77,27 @@ class JobListingController extends Controller
             ->with('success', 'Job listing berhasil ditambahkan.');
     }
 
-    public function show(JobListing $jobListing)
+    public function show(JobListing $jobListing): View
     {
         return view('job-listings.show', compact('jobListing'));
     }
 
-    public function edit(JobListing $jobListing)
+    public function edit(JobListing $jobListing): View
     {
-        return view('job-listings.edit', compact('jobListing'));
+        return view('job-listings.edit', [
+            'jobListing' => $jobListing,
+            'platforms' => $this->sourcePlatforms(),
+        ]);
     }
 
-    public function update(UpdateJobListingRequest $request, JobListing $jobListing)
+    public function update(UpdateJobListingRequest $request, JobListing $jobListing): RedirectResponse
     {
         $data = $request->validated();
 
         $oldStatus = $jobListing->status;
         $newStatus = $data['status'];
 
-        if ($oldStatus !== 'applied' && $newStatus === 'applied' && !isset($data['date_applied'])) {
+        if ($oldStatus !== 'applied' && $newStatus === 'applied' && ! isset($data['date_applied'])) {
             $data['date_applied'] = now();
         }
 
@@ -101,11 +107,26 @@ class JobListingController extends Controller
             ->with('success', 'Job listing berhasil diperbarui.');
     }
 
-    public function destroy(JobListing $jobListing)
+    public function destroy(JobListing $jobListing): RedirectResponse
     {
         $jobListing->delete();
 
         return redirect()->route('job-listings.index')
             ->with('success', 'Job listing berhasil dihapus.');
+    }
+
+    /**
+     * Get distinct source platforms for suggestions and filters.
+     *
+     * @return Collection<int, string>
+     */
+    private function sourcePlatforms(): Collection
+    {
+        return JobListing::query()
+            ->whereNotNull('source_platform')
+            ->where('source_platform', '!=', '')
+            ->distinct()
+            ->orderBy('source_platform')
+            ->pluck('source_platform');
     }
 }
