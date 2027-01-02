@@ -3,12 +3,20 @@
 namespace Tests\Feature;
 
 use App\Models\JobListing;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class JobListingSearchTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_search_and_status_filter_treat_input_as_values_not_sql(): void
     {

@@ -9,6 +9,27 @@ document.addEventListener('submit', (event) => {
     button.textContent = button.dataset.loadingLabel;
 });
 
+const countdowns = document.querySelectorAll('[data-countdown-seconds]');
+
+if (countdowns.length > 0) {
+    let seconds = Math.max(0, Number(countdowns[0].dataset.countdownSeconds) || 0);
+
+    if (seconds > 0) {
+        const interval = window.setInterval(() => {
+            seconds -= 1;
+            const label = seconds > 0 ? `Coba lagi dalam ${seconds} detik.` : 'Silakan coba lagi.';
+
+            countdowns.forEach((element) => {
+                element.textContent = label;
+            });
+
+            if (seconds <= 0) {
+                window.clearInterval(interval);
+            }
+        }, 1000);
+    }
+}
+
 const header = document.getElementById('site-header');
 const navToggle = document.getElementById('nav-toggle');
 const siteMenu = document.getElementById('site-menu');

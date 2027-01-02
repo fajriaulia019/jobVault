@@ -3,12 +3,20 @@
 namespace Tests\Feature;
 
 use App\Models\JobListing;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class JobListingStoreTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
 
     /**
      * @param  array<string, mixed>  $overrides
@@ -60,8 +68,8 @@ class JobListingStoreTest extends TestCase
         $this->assertDatabaseHas('job_listings', [
             'company_name' => 'PT Contoh',
             'status' => 'applied',
-            'date_applied' => now()->toDateString(),
         ]);
+        $this->assertSame(now()->toDateString(), JobListing::query()->sole()->date_applied->toDateString());
     }
 
     public function test_job_listing_requires_mandatory_fields(): void

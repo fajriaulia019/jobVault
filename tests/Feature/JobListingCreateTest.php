@@ -3,12 +3,20 @@
 namespace Tests\Feature;
 
 use App\Models\JobListing;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class JobListingCreateTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_create_page_renders_form_and_existing_platform_suggestions(): void
     {
